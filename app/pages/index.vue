@@ -145,8 +145,14 @@ const groupedEmployees = computed(() => {
         filters.department.length >= minLength ||
         filters.age !== null
 
+    // Filter to current session company only
+    const sessionComCode = user.value?.comCode
+    const companyFiltered = sessionComCode
+        ? allEmployees.value.filter((emp) => emp.comCode === sessionComCode)
+        : allEmployees.value
+
     let filtered = hasMeaningFilter
-        ? allEmployees.value.filter((emp) => {
+        ? companyFiltered.filter((emp) => {
             const nameMatch = emp.name.toLowerCase().includes(filters.name.toLowerCase())
             const surnameMatch = emp.surName.toLowerCase().includes(filters.surname.toLowerCase())
             const nickMatch =
@@ -159,7 +165,7 @@ const groupedEmployees = computed(() => {
 
             return nameMatch && surnameMatch && nickMatch && ageMatch && deptMatch
         })
-        : allEmployees.value
+        : companyFiltered
 
     // Group by company code
     const grouped = new Map<string, Employee[]>()

@@ -18,7 +18,7 @@
     <USeparator />
     <UForm ref="form" :state="record" :schema="AttendanceSchema" class="flex gap-x-2 mb-4"
         :disabled="mode !== DBMODE.Insert && mode !== DBMODE.Update || !record.empCode">
-        <UFormField label="วันที่" name="dateTxt">
+        <UFormField label="วันที่" name="dateAt">
             <DateInput v-model="record.dateAt" />
         </UFormField>
         <UFormField label="เข้าเช้า" name="morning">
@@ -39,9 +39,9 @@
         <UFormField label="ข้ามวัน" name="early">
             <UInput type="text" v-model="record.early!" class="w-18" maxlength="5" />
         </UFormField>
-        <UFormField label="พนักงาน" name="empCode">
+        <!-- <UFormField label="พนักงาน" name="empCode">
             <UInput type="number" v-model="record.empCode" disabled class="w-20" />
-        </UFormField>
+        </UFormField> -->
     </UForm>
     <UTable ref="table" sticky @select="onSelectRow" @key.enter="onSelectRow" :row-selection="rowSelection"
         :data="attendance" :columns="columns" class="w-200 h-60" />
@@ -61,8 +61,8 @@ const record = reactive<Attendance>(AttendanceSchema.parse({}))
 
 const { user } = useUserSession()
 const comCode = ref(user.value.comCode)
-const fromDate: Ref<string | null> = ref(DateStr.TODAY().getFirstDateOfMonth())
-const toDate: Ref<string | null> = ref(DateStr.TODAY().getLastDateOfMonth())
+const fromDate: Ref<string> = ref(DateStr.TODAY().getFirstDateOfMonth())
+const toDate: Ref<string> = ref(DateStr.TODAY().getLastDateOfMonth())
 
 const table = useTemplateRef("table")
 const rowSelection: Ref<any> = ref({})
@@ -72,7 +72,7 @@ import type { TableRow } from "#ui/types"
 
 const columns = [
     {
-        accessorKey: "dateTxt",
+        accessorKey: "dateAt",
         header: "วันที่",
         class: "w-20"
     },
@@ -160,11 +160,18 @@ async function onDelete() {
     })
 }
 
-function onPrint() { }
+async function onPrint() {
+    await useReport()({
+        report: "A07",
+        startDate: fromDate.value ?? undefined,
+        endDate: toDate.value ?? undefined,
+        fromId: search.value ?? undefined,
+    })
+}
 
 function onSelectRow(e: Event, row: TableRow<Attendance>) {
     if (!rowSelection.value[row.index])
-        rowSelection.value = { [row.index]: true, dateTxt: row.getValue("dateTxt") }
+        rowSelection.value = { [row.index]: true, dateAt: row.getValue("dateAt") }
     Object.assign(record, attendance[row.index])
 }
 </script>

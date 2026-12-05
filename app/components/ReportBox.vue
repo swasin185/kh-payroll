@@ -4,13 +4,11 @@
         <div v-if="Object.keys(activeParams).length > 0" class="grid grid-cols-8 gap-4">
             <div v-if="'startDate' in activeParams">จากวันที่</div>
             <div v-else />
-            <DateInput class="col-span-2" v-if="'startDate' in activeParams" v-model="params.startDate"
-                placeholder="Start Date" />
+            <DateInput class="col-span-2" v-if="'startDate' in activeParams" v-model="params.startDate" />
             <div v-else class="col-span-2" />
             <div v-if="'endDate' in activeParams">ถึงวันที่</div>
             <div v-else />
-            <DateInput class="col-span-4" v-if="'endDate' in activeParams" v-model="params.endDate"
-                placeholder="End Date" />
+            <DateInput class="col-span-4" v-if="'endDate' in activeParams" v-model="params.endDate" />
             <div v-else class="col-span-4" />
             <div v-if="'fromId' in activeParams">ตั้งแต่รหัส</div>
             <div v-else />
@@ -71,8 +69,8 @@ const activeParams = computed(() => {
 })
 
 const params = reactive({
-    startDate: props.startDate || DateStr.TODAY().localeDate,
-    endDate: props.endDate || DateStr.TODAY().localeDate,
+    startDate: props.startDate || DateStr.TODAY().getFirstDateOfMonth(),
+    endDate: props.endDate || DateStr.TODAY().isoDate,
     fromId: props.fromId || "0",
     toId: props.toId || "9",
 })

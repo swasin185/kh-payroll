@@ -76,6 +76,7 @@ const mainMenu: NavigationMenuItem[] = [
             },
             { label: "ทำล่วงเวลา OT", to: "/overtime", icon: "i-lucide-gauge", disabled: true },
             { label: "ตารางเวลา", to: "/schedule", icon: "i-lucide-calendar-days", disabled: true },
+            { label: "ส่งออกข้อมูลเวลา", to: "/exporttime", icon: "i-lucide-cpu-ai", disabled: true },
         ],
     },
     {
@@ -115,7 +116,7 @@ const mainMenu: NavigationMenuItem[] = [
                 icon: "i-lucide-file-bar-chart",
                 disabled: true,
             },
-            { 
+            {
                 label: "รายการเงินได้/เงินหัก ประจำปี",
                 to: "/yearincome",
                 icon: "i-lucide-file-text",

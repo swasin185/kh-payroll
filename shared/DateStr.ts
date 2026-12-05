@@ -15,15 +15,15 @@ export default class DateStr {
         console.log("Today is", DateStr._TODAY.localeDate)
     }
 
-    public readonly isoDate: string | null = null
+    public readonly isoDate: string = ""
 
     public readonly localeDate: string = ""
 
-    public readonly day: string | null = null
+    public readonly day: string = "0"
 
-    public readonly month: string | null = null
+    public readonly month: string = "0"
 
-    public readonly year: string | null = null
+    public readonly year: string = "0"
 
     // prefer YYYY-MM-DD format
     constructor(str: string | null) {
@@ -39,18 +39,16 @@ export default class DateStr {
             console.error(`Date Value Invalid ${str}`)
     }
 
-    public getFirstDateOfMonth(): string | null {
-        if (!this.year || !this.month) return null
+    public getFirstDateOfMonth(): string {
         return `${this.year}-${this.month}-01`
     }
 
-    public getLastDateOfMonth(): string | null {
-        if (!this.year || !this.month) return null
+    public getLastDateOfMonth(): string {
         const lastDay = new Date(
             Number(this.year),
             Number(this.month),
             0,
         ).getDate()
         return `${this.year}-${this.month}-${lastDay.toString().padStart(2, "0")}`
-    }   
+    }
 }

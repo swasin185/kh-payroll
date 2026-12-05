@@ -14,12 +14,14 @@
                         v-model="state.userid"
                         placeholder="ID ผู้ใช้"
                         :disabled="loggedIn"
-                        maxLength="16">
+                        maxLength="16"
+                        @keydown.enter.prevent="focusPassword">
                         <UButton variant="link" size="sm" icon="i-lucide-log-in" />
                     </UInput>
                 </UFormField>
                 <UFormField label="Password" name="password">
                     <UInput
+                        ref="passwordInput"
                         v-model="state.password"
                         placeholder="รหัสผ่าน"
                         :disabled="loggedIn"
@@ -57,8 +59,9 @@ const state = reactive({
     password: "",
 })
 
-// Template ref for the userid input (component or element)
+// Template refs for inputs
 const useridInput = ref<any>(null)
+const passwordInput = ref<any>(null)
 
 async function focusUserid() {
     await nextTick()
@@ -71,6 +74,23 @@ async function focusUserid() {
         if (inputEl && typeof inputEl.focus === 'function') {
             inputEl.focus()
             inputEl.select && inputEl.select()
+        } else if (root && typeof root.focus === 'function') {
+            root.focus()
+        }
+    } catch (e) {
+        // ignore
+    }
+}
+
+async function focusPassword() {
+    await nextTick()
+    try {
+        const compOrEl = passwordInput.value
+        if (!compOrEl) return
+        const root = compOrEl.$el ?? compOrEl
+        const inputEl: HTMLInputElement | null = root?.querySelector ? root.querySelector('input') : null
+        if (inputEl && typeof inputEl.focus === 'function') {
+            inputEl.focus()
         } else if (root && typeof root.focus === 'function') {
             root.focus()
         }
