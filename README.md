@@ -8,18 +8,19 @@
 
 ### Tech Stack
 
-- **Framework**: Nuxt 4.2.1 (SSR disabled, SPA mode)
-- **Frontend**: Vue 3.5.25, Vue Router 4.6.3
-- **UI Library**: @nuxt/ui 4.2.1
-- **Styling**: TailwindCSS 4.1.17
+- **Framework**: Nuxt `^4.7.1` (SSR disabled, SPA mode)
+- **Frontend**: Vue `^3.5.46`, Vue Router `^5.6.0`
+- **UI Library**: `@nuxt/ui` `^4.13.1`
+- **Styling**: TailwindCSS `^4.3.5`
 - **Backend**: Nitro (Nuxt server engine)
-- **Database**: MySQL 2 (via mysql2 package)
-- **Authentication**: nuxt-auth-utils 0.5.25
-- **Validation**: Zod 4.1.13
-- **Encryption**: crypto-js 4.2.0
-- **Testing**: Vitest 3.2.4, @nuxt/test-utils 3.20.1
-- **Package Manager**: pnpm
-- **Language**: TypeScript 5.9.3
+- **Database**: MariaDB / MySQL (via `mysql2` `^3.26.0`)
+- **Authentication**: `nuxt-auth-utils` `0.5.29`
+- **Validation**: `zod` `^4.6.7`
+- **Reports & Media**: `pdfmake` `^0.3.15` (Sarabun fonts), `sharp` `^0.35.6`
+- **Hashing**: `blueimp-md5` `^2.19.0`
+- **Testing**: `vitest` `^4.1.12`, `@nuxt/test-utils` `4.0.3`
+- **Package Manager**: pnpm (`12.13.0`)
+- **Language**: TypeScript `^6.0.3`
 
 ---
 
@@ -35,11 +36,12 @@ kh-payroll/
 │   │   ├── MainMenu.vue
 │   │   ├── ModalDialog.vue
 │   │   ├── MoneyInput.vue
+│   │   ├── ReportBox.vue
 │   │   ├── ToolbarData.vue
-│   │   └── lookup/
-│   ├── composables/         # Vue composables (5 files)
+│   │   └── lookup/          # Company.vue, Employee.vue
+│   ├── composables/         # Vue composables (6 files)
 │   ├── layouts/             # Nuxt layouts
-│   ├── middleware/          # Route middleware
+│   ├── middleware/          # Route middleware (auth.global.ts)
 │   ├── pages/               # Nuxt pages/routes
 │   │   ├── index.vue        # Dashboard/home
 │   │   ├── login.vue        # Login page
@@ -51,6 +53,13 @@ kh-payroll/
 │   │   ├── timetype.vue     # Time type configuration
 │   │   ├── holiday.vue      # Holiday management
 │   │   ├── incometype.vue   # Income type configuration
+│   │   ├── income.vue       # Period income/deduction entry
+│   │   ├── bonus.vue        # Bonus payroll
+│   │   ├── payslip.vue      # Payslip reports
+│   │   ├── taxdeclare.vue   # Tax declaration reports
+│   │   ├── yearincome.vue   # Yearly income/deduction report
+│   │   ├── export.vue       # Bank & payroll export
+│   │   ├── exporttime.vue   # Attendance & employee migration export
 │   │   ├── password.vue     # Password management
 │   │   └── [...slug].vue    # Catch-all route
 │   ├── plugins/             # Nuxt plugins (2 files)
@@ -60,55 +69,63 @@ kh-payroll/
 │   └── error.vue            # Error page
 │
 ├── server/                   # Backend/API code
-│   ├── api/                 # API endpoints (41 files)
+│   ├── api/                 # API endpoints
 │   │   ├── attendance/      # Attendance CRUD
-│   │   ├── company/         # Company CRUD + session
-│   │   ├── employee/        # Employee CRUD
-│   │   ├── holiday/         # Holiday CRUD
+│   │   ├── bonus/           # Bonus CRUD
+│   │   ├── company/         # Company CRUD + list + session
+│   │   ├── employee/        # Employee CRUD + active, list, photo
+│   │   ├── holiday/         # Holiday CRUD + list
 │   │   ├── incometype/      # Income type CRUD
 │   │   ├── permission/      # Permission management
+│   │   ├── report/          # ServerReport endpoints (index, pdf, tsv)
+│   │   ├── salary/          # Salary CRUD + bank export
 │   │   ├── timecard/        # Timecard operations
 │   │   ├── timetype/        # Time type CRUD
-│   │   ├── users/           # User CRUD + password
+│   │   ├── users/           # User CRUD + lookup + password
 │   │   ├── login.post.ts    # Authentication
 │   │   ├── lookup.get.ts    # Lookup data
 │   │   ├── counter.get.ts   # Counter endpoint
 │   │   ├── today.get.ts     # Today's data
-│   │   └── kxreport.ts      # Report proxy
+│   │   └── kxreport.ts      # Legacy report proxy
 │   ├── database/            # Database layer
-│   │   ├── pool.ts          # MySQL connection pool
+│   │   ├── pool.ts          # MySQL/MariaDB connection pool
 │   │   ├── SqlAttendance.ts
+│   │   ├── SqlBonus.ts
 │   │   ├── SqlCompany.ts
 │   │   ├── SqlEmployee.ts
+│   │   ├── SqlEmployeePhoto.ts
 │   │   ├── SqlHoliday.ts
 │   │   ├── SqlIncomeType.ts
 │   │   ├── SqlLogs.ts
 │   │   ├── SqlPermission.ts
+│   │   ├── SqlSalary.ts
 │   │   ├── SqlTimeCard.ts
 │   │   ├── SqlTimeType.ts
 │   │   └── SqlUsers.ts
+│   ├── reports/             # Server-side PDF/TSV reports (pdfmake)
+│   │   ├── ServerReport.ts  # Base report class
+│   │   ├── ReportRegistry.ts# Report registry (A01-A08)
+│   │   └── A01.ts .. A08.ts # Report definitions
 │   ├── plugins/             # Server plugins (2 files)
-│   └── utils/               # Server utilities (2 files)
+│   └── utils/               # Server utilities (authEventHandler, sessions)
 │
 ├── script/                   # Deployment and utility scripts
 │   ├── cert/                # SSL certificates
 │   ├── docker/              # Docker configuration
-│   ├── sql/                 # SQL scripts
+│   ├── nginx/               # Nginx configuration
+│   ├── sql/                 # SQL migration & setup scripts
+│   ├── deploy.sh            # Deployment script
 │   ├── kh-payroll.service   # Systemd service file
 │   ├── report.sh            # Report generation script
-│   └── serve.sh             # Production server script
+│   └── serve-bun.sh         # Production server script (Bun)
 │
-├── report/                   # JasperReports files
-│   ├── A00.jrxml
-│   ├── A00.jasper
-│   └── DataAdapter.jrdax
-│
-├── shared/                   # Shared code (4 files)
-├── test/                     # Test files (6 files)
+├── shared/                   # Shared code (DateStr, schema, types, utils)
+├── test/                     # Test files (5 files)
 ├── public/                   # Static public files
 │   ├── favicon.ico
 │   ├── robots.txt
 │   ├── report.html
+│   ├── fonts/               # Sarabun TTF fonts for pdfmake
 │   └── img/
 │
 ├── nuxt.config.ts           # Nuxt configuration
@@ -170,11 +187,14 @@ server/api/{resource}/index.{method}.ts
 ### Resources
 
 - **attendance** - Employee attendance records
+- **bonus** - Bonus payroll records
 - **company** - Company/organization management
-- **employee** - Employee information
+- **employee** - Employee information and photos
 - **holiday** - Holiday calendar
 - **incometype** - Income/payment types
 - **permission** - User permissions
+- **report** - Server-side PDF & TSV reports (`A01`–`A08`)
+- **salary** - Salary calculations and bank export
 - **timecard** - Time tracking cards
 - **timetype** - Time entry types
 - **users** - User accounts
@@ -208,6 +228,13 @@ Each page corresponds to a management interface:
 - **timetype.vue** - Time type configuration
 - **holiday.vue** - Holiday calendar management
 - **incometype.vue** - Income type configuration
+- **income.vue** - Period income/deduction entry
+- **bonus.vue** - Bonus payroll interface
+- **payslip.vue** - Payslip report interface
+- **taxdeclare.vue** - Tax declaration report interface
+- **yearincome.vue** - Yearly income/deduction report interface
+- **export.vue** - Bank & payroll export interface
+- **exporttime.vue** - Attendance & employee migration export interface
 - **password.vue** - Password change interface
 
 ### Components
@@ -219,6 +246,7 @@ Reusable UI components:
 - **MainMenu.vue** - Main navigation menu
 - **ModalDialog.vue** - Modal dialog wrapper
 - **MoneyInput.vue** - Currency input field
+- **ReportBox.vue** - Server report selector, PDF preview/save, and TSV export
 - **ToolbarData.vue** - Data table toolbar
 
 ### UI Configuration
@@ -310,11 +338,13 @@ SQL scripts are located in `script/sql/` directory.
 
 ### Report Generation
 
-Reports use JasperReports:
+Reports are generated server-side with `pdfmake` (and exported as PDF or TSV):
 
-- Report definitions: `report/*.jrxml`
-- Compiled reports: `report/*.jasper`
-- Report server proxy: `/kxreport/**`
+- Base class & registry: `server/reports/ServerReport.ts`, `server/reports/ReportRegistry.ts`
+- Report definitions: `server/reports/A01.ts` – `A08.ts`
+- API endpoints: `GET /api/report`, `GET|POST /api/report/pdf`, `POST /api/report/tsv`
+- Frontend UI: `app/components/ReportBox.vue`, `app/composables/useReport.ts`
+- Legacy report proxy: `/kxreport/**` in `nuxt.config.ts`
 
 ---
 
@@ -437,9 +467,9 @@ When working with this project:
 
 ---
 
-**Last Updated**: 2025-12-30
+**Last Updated**: 2026-12-11
 **Project Version**: Based on package.json dependencies
-**Nuxt Version**: 4.2.1
+**Nuxt Version**: ^4.7.1
 
 ---
 
@@ -520,19 +550,17 @@ When working with this project:
 ## Database Project Structure
 
 ```
-./project
-  ├── README.md             # README for Dev & Ai
-  ├──/report                # Jasper Report
-  │   └── *.jrxml           # JRXML Source Files
-  ├──/sql                   # SQL Script
-  │   ├── 01.db-user.sql     # Create Database & User
-  │   ├── 02.table.sql       # Create Table
-  │   ├── 03.view.sql        # Create View
-  │   ├── 04.procedure.sql   # Create Procedure
-  │   └── 05.event.sql       # Create Event
-  └──/script                # Script
-      ├── init-db.sh        # Initialize Database
-      ├── restore.sh        # Restore Database
-      └── backup.sh         # Backup Database
-
+./script
+  ├── init-db.sh             # Initialize Database
+  ├── restore.sh             # Restore Database
+  ├── backup.sh              # Backup Database
+  └── sql/                   # SQL Scripts
+      ├── 01-dbuser.sql      # Create Database & User
+      ├── 02-main.sql        # Main Schema
+      ├── 03-payroll.sql     # Payroll Tables
+      ├── 04-views.sql       # Views
+      ├── 05-procedure.sql   # Stored Procedures
+      ├── 06-photos.sql      # Employee Photo Table
+      ├── 08-sync-data.sql   # Sync Data
+      └── 10-clean.sql       # Cleanup Script
 ```

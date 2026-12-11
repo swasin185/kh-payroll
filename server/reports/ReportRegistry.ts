@@ -6,6 +6,7 @@ import A04 from "./A04"
 import A05 from "./A05"
 import A06 from "./A06"
 import A07 from "./A07"
+import A08 from "./A08"
 
 class ReportRegistry extends Map {
     constructor() {
@@ -17,6 +18,7 @@ class ReportRegistry extends Map {
         super.set("A05", new A05())
         super.set("A06", new A06())
         super.set("A07", new A07())
+        super.set("A08", new A08())
         console.log("ReportRegistry initialized")
     }
 
