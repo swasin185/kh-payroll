@@ -177,7 +177,7 @@
 <script lang="ts" setup>
 definePageMeta({ keepalive: true })
 
-import { ref, reactive, onMounted } from "vue"
+import { ref, reactive, onMounted, onActivated, watch } from "vue"
 import { useRoute } from "vue-router"
 import { EmployeeSchema, type Employee } from "~~/shared/schema"
 import { getPhotoUrl, calculateAge } from "~~/shared/utils"
@@ -259,14 +259,34 @@ async function deletePhoto() {
 }
 
 async function onSelect() {
-    Object.assign(
-        record,
-        await $waitFetch("/api/employee", {
-            method: "GET",
-            query: { comCode: comCode.value, empCode: search.value },
-        }),
-    )
-    photoUrl.value = getPhotoUrl(record.comCode, record.empCode, false, photoVersion.value)
+    if (!comCode.value || !search.value) return
+    const data = await $waitFetch<Employee | null>("/api/employee", {
+        method: "GET",
+        query: { comCode: comCode.value, empCode: search.value },
+    })
+    if (data) {
+        Object.assign(record, data)
+        photoVersion.value = Date.now()
+        photoUrl.value = getPhotoUrl(record.comCode, record.empCode, false, photoVersion.value)
+    } else {
+        newRecord()
+        photoUrl.value = ""
+    }
+}
+
+async function loadFromRouteQuery() {
+    comCode.value = user.value?.comCode
+    const q = route.query?.emmCode ?? route.query?.empCode
+    if (!q) return
+
+    const nextCode = String(q)
+    form.value?.clear()
+    mode.value = DBMODE.Select
+    const changed = search.value !== nextCode
+    search.value = nextCode
+    if (!changed) {
+        await onSelect()
+    }
 }
 
 async function onInsert() {
@@ -317,16 +337,24 @@ function newRecord() {
     Object.assign(record, rec)
 }
 
+let isFirstActivation = true
+
 onMounted(async () => {
-    // Prefer 'emmCode' then 'empCode' query param
-    const q = route.query?.emmCode ?? route.query?.empCode
-    if (q) {
-        try {
-            search.value = String(q)
-            await onSelect()
-        } catch (e) {
-            // ignore
-        }
-    }
+    await loadFromRouteQuery()
 })
+
+onActivated(async () => {
+    if (isFirstActivation) {
+        isFirstActivation = false
+        return
+    }
+    await loadFromRouteQuery()
+})
+
+watch(
+    () => route.query?.emmCode ?? route.query?.empCode,
+    () => {
+        loadFromRouteQuery()
+    },
+)
 </script>
